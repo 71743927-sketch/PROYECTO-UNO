@@ -1,0 +1,17 @@
+﻿[project]
+name = "backend"
+version = "0.1.0"
+description = "Backend FastAPI para EJERCICIO_UNO"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "pyodbc",
+    "pydantic",
+    "pydantic-settings",
+    "python-dotenv",
+    "email-validator"
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

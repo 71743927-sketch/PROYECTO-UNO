@@ -1,0 +1,32 @@
+﻿<nav class="navbar navbar-dark bg-primary shadow-sm">
+  <div class="container"><span class="navbar-brand">EJERCICIO UNO</span><span class="badge text-bg-light">Angular + FastAPI</span></div>
+</nav>
+<main class="container py-4">
+  <div class="alert alert-success">Frontend Angular cargado correctamente.</div>
+  <div class="row g-4">
+    <div class="col-12 col-md-4">
+      <div class="card shadow-sm"><div class="card-header">Registrar persona</div><div class="card-body">
+        <form [formGroup]="form" (ngSubmit)="guardar()">
+          <input class="form-control mb-2" formControlName="docIdentidad" placeholder="Documento">
+          <input class="form-control mb-2" formControlName="nombre" placeholder="Nombre">
+          <input class="form-control mb-2" type="number" formControlName="edad" placeholder="Edad">
+          <input class="form-control mb-3" type="email" formControlName="correo" placeholder="Correo">
+          <button class="btn btn-primary w-100" type="submit">Guardar</button>
+        </form>
+      </div></div>
+    </div>
+    <div class="col-12 col-md-8">
+      <div class="card shadow-sm"><div class="card-header d-flex justify-content-between"><span>Personas</span><button class="btn btn-sm btn-outline-primary" type="button" (click)="cargar()">Actualizar</button></div><div class="card-body">
+        @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
+        @if (success()) { <div class="alert alert-info">{{ success() }}</div> }
+        @if (loading()) { <p>Cargando...</p> } @else if (personas().length === 0) { <p>No hay registros.</p> } @else {
+          <div class="table-responsive"><table class="table table-striped"><thead><tr><th>Documento</th><th>Nombre</th><th>Edad</th><th>Correo</th><th></th></tr></thead><tbody>
+          @for (p of personas(); track p.docIdentidad) { <tr><td>{{ p.docIdentidad }}</td><td>{{ p.nombre }}</td><td>{{ p.edad }}</td><td>{{ p.correo }}</td><td><button class="btn btn-sm btn-danger" type="button" (click)="eliminar(p.docIdentidad)">Eliminar</button></td></tr> }
+          </tbody></table></div>
+        }
+      </div></div>
+    </div>
+  </div>
+</main>
+
+

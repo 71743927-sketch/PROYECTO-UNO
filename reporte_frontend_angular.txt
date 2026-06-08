@@ -1,0 +1,340 @@
+﻿============================================
+REPORTE FRONTEND ANGULAR
+============================================
+
+Fecha:
+8/06/2026 10:47:10
+
+Ruta frontend:
+C:\ui\EJERCICIO_UNO\frontend
+
+============================================
+1. ARCHIVOS PRINCIPALES
+============================================
+[OK] angular.json
+[OK] package.json
+[OK] src\index.html
+[OK] src\main.ts
+[OK] src\app\app.ts
+[OK] src\app\app.html
+[OK] src\app\app.css
+[FALTA] src\app\app.component.ts
+[FALTA] src\app\app.component.html
+[OK] src\app\app.config.ts
+[OK] src\app\app.routes.ts
+[OK] src\app\services\persona.service.ts
+[OK] src\app\models\persona.model.ts
+[OK] src\app\components\persona-page\persona-page.component.ts
+[OK] src\app\components\persona-page\persona-page.component.html
+[OK] src\app\components\persona-page\persona-page.component.css
+
+============================================
+2. CARPETAS DENTRO DE src/app
+============================================
+C:\ui\EJERCICIO_UNO\frontend\src\app\components
+C:\ui\EJERCICIO_UNO\frontend\src\app\guards
+C:\ui\EJERCICIO_UNO\frontend\src\app\interceptors
+C:\ui\EJERCICIO_UNO\frontend\src\app\models
+C:\ui\EJERCICIO_UNO\frontend\src\app\pages
+C:\ui\EJERCICIO_UNO\frontend\src\app\services
+C:\ui\EJERCICIO_UNO\frontend\src\app\shared
+
+============================================
+3. BUSQUEDA DE ERRORES COMUNES
+============================================
+
+Patron buscado: &lt;
+  No encontrado.
+
+Patron buscado: &gt;
+  No encontrado.
+
+Patron buscado: &amp;
+  No encontrado.
+
+Patron buscado: =&gt;
+  No encontrado.
+
+Patron buscado: bootstrap.bundle.min.jsscript
+  No encontrado.
+
+Patron buscado: script>
+  ENCONTRADO EN: C:\ui\EJERCICIO_UNO\frontend\src\index.html
+
+Patron buscado: href="favicon.ico">
+  ENCONTRADO EN: C:\ui\EJERCICIO_UNO\frontend\src\index.html
+
+Patron buscado: https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css
+  ENCONTRADO EN: C:\ui\EJERCICIO_UNO\frontend\src\index.html
+
+Patron buscado: https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js
+  ENCONTRADO EN: C:\ui\EJERCICIO_UNO\frontend\src\index.html
+
+============================================
+4. CONTENIDO DE index.html
+============================================
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>EJERCICIO UNO</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+  <app-root></app-root>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
+
+============================================
+5. CONTENIDO DE main.ts
+============================================
+import { bootstrapApplication } from '@angular/platform-browser';
+import { appConfig } from './app/app.config';
+import { App } from './app/app';
+
+bootstrapApplication(App, appConfig)
+  .catch((err) => console.error(err));
+
+
+
+
+============================================
+6. CONTENIDO DE app.config.ts
+============================================
+import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { routes } from './app.routes';
+export const appConfig: ApplicationConfig = {
+  providers: [provideBrowserGlobalErrorListeners(), provideZoneChangeDetection({ eventCoalescing: true }), provideRouter(routes), provideHttpClient()]
+};
+
+
+============================================
+7. CONTENIDO DE app.ts
+============================================
+import { Component } from '@angular/core';
+import { PersonaPageComponent } from './components/persona-page/persona-page.component';
+@Component({ selector: 'app-root', imports: [PersonaPageComponent], templateUrl: './app.html', styleUrl: './app.css' })
+export class App {}
+
+
+============================================
+8. CONTENIDO DE app.html
+============================================
+<app-persona-page></app-persona-page>
+
+
+============================================
+9. CONTENIDO DE persona-page.component.ts
+============================================
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Persona } from '../../models/persona.model';
+import { PersonaService } from '../../services/persona.service';
+
+@Component({
+  selector: 'app-persona-page',
+  imports: [ReactiveFormsModule],
+  templateUrl: './persona-page.component.html',
+  styleUrl: './persona-page.component.css'
+})
+export class PersonaPageComponent implements OnInit {
+  private readonly personaService = inject(PersonaService);
+  private readonly fb = inject(FormBuilder);
+  readonly personas = signal<Persona[]>([]);
+  readonly loading = signal(false);
+  readonly error = signal<string | null>(null);
+  readonly success = signal<string | null>(null);
+  readonly form = this.fb.nonNullable.group({
+    docIdentidad: ['', Validators.required],
+    nombre: ['', Validators.required],
+    edad: [18, Validators.required],
+    correo: ['', [Validators.required, Validators.email]]
+  });
+  ngOnInit(): void { this.cargar(); }
+  cargar(): void {
+    this.loading.set(true);
+    this.personaService.listar().subscribe({
+      next: (data: Persona[]) => { this.personas.set(data); this.loading.set(false); },
+      error: (err: Error) => { this.error.set(err.message); this.loading.set(false); }
+    });
+  }
+  guardar(): void {
+    if (this.form.invalid) { this.form.markAllAsTouched(); return; }
+    const data = this.form.getRawValue();
+    this.personaService.crear(data).subscribe({
+      next: () => { this.success.set('Persona registrada correctamente.'); this.form.reset({ docIdentidad: '', nombre: '', edad: 18, correo: '' }); this.cargar(); },
+      error: (err: Error) => this.error.set(err.message)
+    });
+  }
+  eliminar(doc: string): void {
+    this.personaService.eliminar(doc).subscribe({
+      next: () => this.cargar(),
+      error: (err: Error) => this.error.set(err.message)
+    });
+  }
+}
+
+
+============================================
+10. CONTENIDO DE persona-page.component.html
+============================================
+<nav class="navbar navbar-dark bg-primary shadow-sm">
+  <div class="container"><span class="navbar-brand">EJERCICIO UNO</span><span class="badge text-bg-light">Angular + FastAPI</span></div>
+</nav>
+<main class="container py-4">
+  <div class="alert alert-success">Frontend Angular cargado correctamente.</div>
+  <div class="row g-4">
+    <div class="col-12 col-md-4">
+      <div class="card shadow-sm"><div class="card-header">Registrar persona</div><div class="card-body">
+        <form [formGroup]="form" (ngSubmit)="guardar()">
+          <input class="form-control mb-2" formControlName="docIdentidad" placeholder="Documento">
+          <input class="form-control mb-2" formControlName="nombre" placeholder="Nombre">
+          <input class="form-control mb-2" type="number" formControlName="edad" placeholder="Edad">
+          <input class="form-control mb-3" type="email" formControlName="correo" placeholder="Correo">
+          <button class="btn btn-primary w-100" type="submit">Guardar</button>
+        </form>
+      </div></div>
+    </div>
+    <div class="col-12 col-md-8">
+      <div class="card shadow-sm"><div class="card-header d-flex justify-content-between"><span>Personas</span><button class="btn btn-sm btn-outline-primary" type="button" (click)="cargar()">Actualizar</button></div><div class="card-body">
+        @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
+        @if (success()) { <div class="alert alert-info">{{ success() }}</div> }
+        @if (loading()) { <p>Cargando...</p> } @else if (personas().length === 0) { <p>No hay registros.</p> } @else {
+          <div class="table-responsive"><table class="table table-striped"><thead><tr><th>Documento</th><th>Nombre</th><th>Edad</th><th>Correo</th><th></th></tr></thead><tbody>
+          @for (p of personas(); track p.docIdentidad) { <tr><td>{{ p.docIdentidad }}</td><td>{{ p.nombre }}</td><td>{{ p.edad }}</td><td>{{ p.correo }}</td><td><button class="btn btn-sm btn-danger" type="button" (click)="eliminar(p.docIdentidad)">Eliminar</button></td></tr> }
+          </tbody></table></div>
+        }
+      </div></div>
+    </div>
+  </div>
+</main>
+
+
+============================================
+11. CONTENIDO DE persona.service.ts
+============================================
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, catchError, throwError } from 'rxjs';
+
+import { environment } from '../../environments/environment';
+import { Persona, PersonaCreate, PersonaUpdate } from '../models/persona.model';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class PersonaService {
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = environment.apiUrl + '/personas';
+
+  listar(): Observable<Persona[]> {
+    return this.http.get<Persona[]>(this.apiUrl + '/').pipe(catchError(this.handleError));
+  }
+
+  crear(persona: PersonaCreate): Observable<Persona> {
+    return this.http.post<Persona>(this.apiUrl + '/', persona).pipe(catchError(this.handleError));
+  }
+
+  actualizar(docIdentidad: string, persona: PersonaUpdate): Observable<Persona> {
+    return this.http.put<Persona>(this.apiUrl + '/' + docIdentidad, persona).pipe(catchError(this.handleError));
+  }
+
+  eliminar(docIdentidad: string): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(this.apiUrl + '/' + docIdentidad).pipe(catchError(this.handleError));
+  }
+
+  private handleError(error: HttpErrorResponse): Observable<never> {
+    const message = error.error?.detail ?? error.error?.message ?? error.message ?? 'Ocurrio un error inesperado';
+    return throwError(() => new Error(message));
+  }
+}
+
+
+============================================
+12. ARCHIVOS .TS EN src/app
+============================================
+C:\ui\EJERCICIO_UNO\frontend\src\app\components\persona-page\persona-page.component.ts
+C:\ui\EJERCICIO_UNO\frontend\src\app\models\persona.model.ts
+C:\ui\EJERCICIO_UNO\frontend\src\app\models\user.model.ts
+C:\ui\EJERCICIO_UNO\frontend\src\app\services\persona.service.ts
+C:\ui\EJERCICIO_UNO\frontend\src\app\services\user.service.ts
+C:\ui\EJERCICIO_UNO\frontend\src\app\app.config.ts
+C:\ui\EJERCICIO_UNO\frontend\src\app\app.routes.ts
+C:\ui\EJERCICIO_UNO\frontend\src\app\app.ts
+
+============================================
+13. VALIDACION DE package.json
+============================================
+{
+  "name": "frontend",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test"
+  },
+  "private": true,
+  "packageManager": "npm@11.12.1",
+  "dependencies": {
+    "@angular/common": "^22.0.0",
+    "@angular/compiler": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@angular/forms": "^22.0.0",
+    "@angular/platform-browser": "^22.0.0",
+    "@angular/router": "^22.0.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.0.0",
+    "@angular/cli": "^22.0.0",
+    "@angular/compiler-cli": "^22.0.0",
+    "prettier": "^3.8.1",
+    "typescript": "~6.0.2"
+  }
+}
+
+============================================
+14. EJECUTANDO npm build PARA CAPTURAR ERRORES
+============================================
+Ejecutando: npm.cmd run build
+
+
+> frontend@0.0.0 build
+> ng build
+
+ÔØ» Building...
+Ô£ö Building...
+Initial chunk files | Names         |  Raw size | Estimated transfer size
+main-JS2YQTPF.js    | main          | 279.50 kB |                73.45 kB
+styles-5INURTSO.css | styles        |   0 bytes |                 0 bytes
+
+                    | Initial total | 279.50 kB |                73.45 kB
+
+Application bundle generation complete. [1.757 seconds] - 2026-06-08T15:47:16.104Z
+
+Output location: C:\ui\EJERCICIO_UNO\frontend\dist\frontend
+
+
+============================================
+15. DIAGNOSTICO RAPIDO
+============================================
+[OK] index.html contiene <app-root></app-root>
+[OK] main.ts contiene bootstrapApplication
+[OK] main.ts usa appConfig
+[OK] app.config.ts contiene provideHttpClient
+[OK] app.ts usa PersonaPageComponent
+[OK] app.html contiene <app-persona-page>
+[OK] persona-page tiene selector correcto
+[OK] persona-page.component.html tiene contenido
+
+FIN DEL REPORTE
